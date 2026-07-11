@@ -82,7 +82,7 @@ class FreeLlmApiProvider:
         )
 
     def _chat(self, prompt: str) -> dict:
-        url = f"{self.config.base_url}/v1/chat/completions"
+        url = f"{self.config.base_url}/chat/completions"
         body = json.dumps(
             {
                 "model": self.config.model,
