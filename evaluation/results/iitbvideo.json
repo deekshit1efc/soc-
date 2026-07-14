@@ -1,0 +1,64 @@
+{
+  "frames": [
+    {
+      "frame_index": 0,
+      "risk": 0.1,
+      "label": "no threat detected",
+      "summary": "The scene contains multiple individuals and a television, indicating normal activity with no suspicious objects or behaviors identified."
+    },
+    {
+      "frame_index": 30,
+      "risk": 0.05,
+      "label": "Normal activity",
+      "summary": "Multiple people are present in an environment containing electronic devices such as TVs and a laptop, suggesting a typical social or work setting."
+    },
+    {
+      "frame_index": 60,
+      "risk": 0.1,
+      "label": "Normal Activity",
+      "summary": "The scene contains multiple people in what appears to be a common area or workspace with typical items like a laptop and backpack."
+    },
+    {
+      "frame_index": 90,
+      "risk": 0.1,
+      "label": "Normal Activity",
+      "summary": "The scene shows multiple people present in a room with several television screens."
+    },
+    {
+      "frame_index": 120,
+      "risk": 0.1,
+      "label": "Normal Activity",
+      "summary": "The scene depicts several people in a public setting, likely a waiting area, with common items such as chairs, televisions, and a suitcase."
+    },
+    {
+      "frame_index": 150,
+      "risk": 0.1,
+      "label": "Normal",
+      "summary": "Multiple individuals are present in an indoor environment containing chairs and televisions."
+    },
+    {
+      "frame_index": 180,
+      "risk": 0.1,
+      "label": "Normal",
+      "summary": "Multiple people are present in a room containing common objects like chairs, a laptop, and televisions."
+    },
+    {
+      "frame_index": 210,
+      "risk": 0.05,
+      "label": "normal activity",
+      "summary": "The scene contains multiple individuals and furniture, indicating a standard populated environment without visible threats."
+    },
+    {
+      "frame_index": 240,
+      "risk": 0.05,
+      "label": "normal activity",
+      "summary": "The scene depicts multiple people in a room with chairs and televisions, suggesting a routine indoor environment."
+    },
+    {
+      "frame_index": 270,
+      "risk": 0.05,
+      "label": "Normal activity",
+      "summary": "Multiple individuals are present in a room equipped with laptops and television screens."
+    }
+  ]
+}

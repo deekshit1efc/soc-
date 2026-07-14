@@ -367,6 +367,125 @@ The agent tool layer is treated as an **untrusted boundary in, bounded contract 
 
 ---
 
+---
+
+# 📊 SoC Evaluation
+
+This section summarizes the evaluation of the implemented VIGIL pipeline developed during the IIT Bombay Summer of Code project.
+
+The complete pipeline evaluated is:
+
+```
+Image / Video
+      ↓
+YOLOv8 Object Detection
+      ↓
+ValidatedDetections
+      ↓
+Adjudicator
+      ↓
+FreeLLMAPI Reasoning
+      ↓
+RiskEvent Generation
+```
+
+## Evaluation Dataset
+
+The evaluation dataset used in this repository consists of both static images and a recorded video.
+
+### Image Dataset
+
+| Image |
+|--------|
+| bus.jpg |
+| img1.jpg |
+| img2.jpg |
+| img3.jpg |
+| img4.jpg |
+| zidane.jpg |
+
+### Video Dataset
+
+| Video |
+|-------|
+| iitbvideo.mp4 |
+
+All evaluation datasets are included under:
+
+```
+evaluation/images/
+evaluation/videos/
+```
+
+---
+
+## Image Evaluation Results
+
+| Dataset | Objects Detected | Risk Score | Predicted Label | Fallback |
+|---------|------------------|-----------:|-----------------|:--------:|
+| bus.jpg | Bus + Persons | **0.15** | pedestrians_near_bus | ❌ |
+| img1.jpg | Person | **0.10** | low_risk_presence | ❌ |
+| img2.jpg | Dog + Bear | **0.65** | potential wildlife intrusion | ❌ |
+| img3.jpg | Crowd + Skateboard + Backpack | **0.15** | crowded area | ❌ |
+| img4.jpg | No significant threat | **0.00** | No threat detected | ❌ |
+| zidane.jpg | Two persons | **0.05** | Low Risk | ❌ |
+
+---
+
+## Video Evaluation
+
+The recorded video (`iitbvideo.mp4`) was evaluated using the implemented `/v1/analyze-video` endpoint.
+
+Configuration:
+
+- Frame Sampling: Every **30** frames
+- Total Frames Evaluated: **10**
+- LLM Reasoning: **Enabled**
+- Fallback Used: **No**
+
+### Summary
+
+| Metric | Value |
+|---------|-------|
+| Minimum Risk | **0.05** |
+| Maximum Risk | **0.10** |
+| Overall Behaviour | Normal Activity |
+| Fallback Triggered | No |
+
+The analysed video contains normal indoor activity with multiple individuals. No suspicious behaviour or dangerous objects were detected during the evaluation.
+
+---
+
+## Evaluation Observations
+
+- FastAPI image endpoint successfully analysed all evaluation images.
+- Recorded video endpoint generated frame-wise risk assessments.
+- FreeLLMAPI reasoning worked successfully for every evaluated sample.
+- Robust JSON extraction handled LLM responses without parsing failures.
+- During evaluation, all outputs were generated using the LLM pipeline (`used_fallback = false`).
+- Risk scores remained bounded between **0.0** and **1.0** as enforced by the adjudication layer.
+
+---
+
+## Current Limitations
+
+- The implementation currently uses **YOLOv8n** pretrained on the COCO dataset.
+- Small or partially occluded objects (especially weapons) may not be detected reliably.
+- Overall system performance depends on the quality of the object detections supplied to the reasoning layer.
+
+---
+
+## Future Improvements
+
+- Live webcam support
+- RTSP camera integration
+- Weapon-specific object detector
+- Multi-camera monitoring
+- Person tracking across frames
+- Real-time dashboard analytics
+
+---
+
 ## 📜 License & Attribution
 
 VIGIL is released under the **[Apache-2.0](./LICENSE)** license. It is an educational synthesis inspired by — and crediting — four upstream projects: [roboflow/inference](https://github.com/roboflow/inference) · [pysource-com/VisoNode](https://github.com/pysource-com/VisoNode) · [SharpAI/DeepCamera](https://github.com/SharpAI/DeepCamera) · [GetStream/Vision-Agents](https://github.com/GetStream/Vision-Agents) — with **all reasoning powered exclusively by [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)**. All trademarks and code belong to their respective owners.

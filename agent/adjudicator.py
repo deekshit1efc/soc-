@@ -19,37 +19,45 @@ from agent.safety import enforce_output, looks_like_injection, sanitize_text
 
 @dataclass
 class Decision:
-  event: RiskEvent
-  sanitized: bool
-  used_fallback: bool
+    event: RiskEvent
+    sanitized: bool
+    used_fallback: bool
 
 
 class Adjudicator:
-  """Turn validated detections into a trusted, risk-scored decision."""
+    """Turn validated detections into a trusted, risk-scored decision."""
 
-  def __init__(self, provider: ReasoningProvider | None = None) -> None:
-    self._provider = provider
+    def __init__(self, provider: ReasoningProvider | None = None) -> None:
+        self._provider = provider
 
-  def decide(
-    self, detections: ValidatedDetections, context: dict | None = None
-  ) -> Decision:
-    context = dict(context or {})
-    sanitized = False
-    note = context.get("note")
-    if isinstance(note, str) and looks_like_injection(note):
-      context["note"] = sanitize_text(note)
-      sanitized = True
+    def decide(
+        self, detections: ValidatedDetections, context: dict | None = None
+    ) -> Decision:
+        context = dict(context or {})
+        sanitized = False
 
-    used_fallback = self._provider is None
-    if self._provider is None:
-      event = RiskEvent(
-        frame_index=detections.frame_index,
-        risk=heuristic_risk(detections),
-        label="heuristic",
-        summary="No reasoning backend configured; used heuristic risk.",
-      )
-    else:
-      event = self._provider.adjudicate(detections, context)
+        note = context.get("note")
+        if isinstance(note, str) and looks_like_injection(note):
+            context["note"] = sanitize_text(note)
+            sanitized = True
 
-    event = enforce_output(event)
-    return Decision(event=event, sanitized=sanitized, used_fallback=used_fallback)
+        if self._provider is None:
+            event = RiskEvent(
+                frame_index=detections.frame_index,
+                risk=heuristic_risk(detections),
+                label="heuristic",
+                summary="No reasoning backend configured; used heuristic risk.",
+                meta={"provider": "heuristic"},
+            )
+        else:
+            event = self._provider.adjudicate(detections, context)
+
+        event = enforce_output(event)
+
+        used_fallback = event.meta.get("provider") == "heuristic"
+
+        return Decision(
+            event=event,
+            sanitized=sanitized,
+            used_fallback=used_fallback,
+        )

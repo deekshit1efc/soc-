@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import urllib.request
 from dataclasses import dataclass
 
@@ -105,7 +106,20 @@ class FreeLlmApiProvider:
     ) -> RiskEvent:
         try:
             content = payload["choices"][0]["message"]["content"]
-            data = json.loads(content)
+
+            print("\n========== RAW LLM RESPONSE ==========")
+            print(repr(content))
+            print("======================================\n")
+
+            matches = re.findall(r"\{[\s\S]*?\}", content)
+
+            if not matches:
+             return fallback
+            print("EXTRACTED JSON:", matches[-1])
+            data = json.loads(matches[-1])
+
+            
+
             return RiskEvent(
                 frame_index=detections.frame_index,
                 risk=float(max(0.0, min(1.0, data["risk"]))),

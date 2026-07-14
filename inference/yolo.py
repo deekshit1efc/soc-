@@ -19,7 +19,11 @@ def detect_image(image_path: str) -> list[Detection]:
     if _model is None:
         load_model()
 
-    results = _model(image_path)
+    results = _model(
+    image_path,
+    conf=0.05,
+    imgsz=1280,
+)
     boxes = results[0].boxes
     names = results[0].names
 
