@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, File, UploadFile
 
 from agent import Adjudicator
 from engines.types import ValidatedDetections
-from inference.yolo import detect_image
+from inference.yolo import detect_image, detect_video
 from server.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -91,3 +91,40 @@ async def analyze_image(
         sanitized=decision.sanitized,
         used_fallback=decision.used_fallback,
     )
+@router.post("/analyze-video", tags=["pipeline"])
+async def analyze_video(
+    video: UploadFile = File(...),
+    adjudicator: Adjudicator = Depends(get_adjudicator),
+):
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as temp:
+        shutil.copyfileobj(video.file, temp)
+        temp_path = temp.name
+
+    frames = detect_video(temp_path)
+
+    results = []
+
+    for frame_index, detections in frames:
+        validated = ValidatedDetections(
+            frame_index=frame_index,
+            items=detections,
+            dropped=0,
+        )
+
+        decision = adjudicator.decide(
+            validated,
+            {"scene": video.filename},
+        )
+
+        event = decision.event
+
+        results.append(
+            {
+                "frame_index": event.frame_index,
+                "risk": event.risk,
+                "label": event.label,
+                "summary": event.summary,
+            }
+        )
+
+    return {"frames": results}
